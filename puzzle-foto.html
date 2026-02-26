@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Puzzle Foto 4x4</title>
+
+<style>
+body{
+  font-family:Arial;
+  text-align:center;
+  background:#f2f2f2;
+  margin:0;
+  padding:20px;
+}
+
+#puzzle{
+  width:90vw;
+  max-width:360px;
+  aspect-ratio:1/1;
+  margin:20px auto;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:4px;
+}
+
+.tile{
+  background-image:url("foto.jpg");
+  background-size:400% 400%;
+  cursor:pointer;
+  border-radius:6px;
+}
+
+.empty{
+  background:none;
+  background-color:#ccc;
+  cursor:default;
+}
+
+button{
+  padding:10px 25px;
+  font-size:16px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Puzzle Foto Istriku 4×4</h2>
+<div id="puzzle"></div>
+<button onclick="shuffle()">Acak</button>
+
+<script>
+const size = 4;
+let tiles = [];
+
+for(let i=0;i<size*size;i++){
+  tiles.push(i);
+}
+tiles[tiles.length-1] = "";
+
+tiles.sort(()=>Math.random()-0.5);
+
+const puzzle = document.getElementById("puzzle");
+
+function render(){
+  puzzle.innerHTML="";
+  tiles.forEach((v,i)=>{
+    let d=document.createElement("div");
+    d.className="tile";
+
+    if(v===""){
+      d.classList.add("empty");
+    }else{
+      let x = v % size;
+      let y = Math.floor(v / size);
+      d.style.backgroundPosition = `${x * 100 / (size-1)}% ${y * 100 / (size-1)}%`;
+      d.onclick = ()=>move(i);
+    }
+    puzzle.appendChild(d);
+  });
+}
+
+function move(i){
+  let e = tiles.indexOf("");
+  let m=[e-1,e+1,e-size,e+size];
+
+  if(
+    m.includes(i) &&
+    !(e%size===0 && i===e-1) &&
+    !(e%size===size-1 && i===e+1)
+  ){
+    [tiles[i],tiles[e]]=[tiles[e],tiles[i]];
+    render();
+    checkWin();
+  }
+}
+
+function shuffle(){
+  tiles=[];
+  for(let i=0;i<size*size;i++) tiles.push(i);
+  tiles[tiles.length-1]="";
+  tiles.sort(()=>Math.random()-0.5);
+  render();
+}
+
+function checkWin(){
+  for(let i=0;i<tiles.length-1;i++){
+    if(tiles[i]!==i) return;
+  }
+  alert("❤️ Puzzle Foto Selesai ❤️");
+}
+
+render();
+</script>
+
+</body>
+</html>
